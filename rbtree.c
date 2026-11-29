@@ -14,7 +14,6 @@
 #include "dict.h"
 
 #define RBTREE_PROC_DEFAULT FL_USER2
-#define HASH_PROC_DEFAULT   FL_USER2
 
 VALUE RBTree;
 VALUE MultiRBTree;
@@ -22,6 +21,8 @@ VALUE MultiRBTree;
 static ID id_cmp;
 static ID id_call;
 static ID id_default;
+static ID id_default_set;
+static ID id_default_proc_set;
 static ID id_flatten_bang;
 
 typedef struct {
@@ -1304,9 +1305,10 @@ rbtree_to_hash(VALUE self)
 
     hash = rb_hash_new();
     rbtree_for_each(self, to_hash_i, (void*)hash);
-    RHASH_SET_IFNONE(hash, IFNONE(self));
     if (FL_TEST(self, RBTREE_PROC_DEFAULT))
-        FL_SET(hash, HASH_PROC_DEFAULT);
+        rb_funcall(hash, id_default_proc_set, 1, IFNONE(self));
+    else
+        rb_funcall(hash, id_default_set, 1, IFNONE(self));
     RBTREE_OBJ_INFECT(hash, self);
     return hash;
 }
@@ -1969,6 +1971,8 @@ void Init_rbtree(void)
     id_cmp = rb_intern("<=>");
     id_call = rb_intern("call");
     id_default = rb_intern("default");
+    id_default_set = rb_intern("default=");
+    id_default_proc_set = rb_intern("default_proc=");
     id_flatten_bang = rb_intern("flatten!");
 
     rb_define_method(MultiRBTree, "pretty_print", rbtree_pretty_print, 1);
