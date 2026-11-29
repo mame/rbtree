@@ -600,6 +600,7 @@ class RBTreeTest < Test::Unit::TestCase
     hash = rbtree.to_hash
     if (hash.respond_to?(:default_proc))
       assert_equal(rbtree.default_proc, hash.default_proc)
+      assert_equal("e", hash["f"])
     else
       assert_equal(rbtree.default_proc, hash.default)
     end
